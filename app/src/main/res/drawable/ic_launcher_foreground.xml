@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumina: overlapping glass petals forming an aperture-like bloom -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54">
+        <path android:pathData="M54,30 C66,30 74,40 74,52 C74,58 70,62 64,62 L44,62 C38,62 34,58 34,52 C34,40 42,30 54,30 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="34" android:startY="30" android:endX="74" android:endY="62"
+                    android:startColor="#E6A78BFF" android:endColor="#996A5CFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M78,54 C78,66 68,74 56,74 C50,74 46,70 46,64 L46,44 C46,38 50,34 56,34 C68,34 78,42 78,54 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="46" android:startY="34" android:endX="78" android:endY="74"
+                    android:startColor="#CC5EE7FF" android:endColor="#803A8BFF" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M54,78 C42,78 34,68 34,56 C34,50 38,46 44,46 L64,46 C70,46 74,50 74,56 C74,68 66,78 54,78 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="34" android:startY="46" android:endX="74" android:endY="78"
+                    android:startColor="#CCFF7AB6" android:endColor="#80FF5E8A" />
+            </aapt:attr>
+        </path>
+        <path android:pathData="M30,54 C30,42 40,34 52,34 C58,34 62,38 62,44 L62,64 C62,70 58,74 52,74 C40,74 30,66 30,54 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="30" android:startY="34" android:endX="62" android:endY="74"
+                    android:startColor="#CCFFC56B" android:endColor="#80FF9A3D" />
+            </aapt:attr>
+        </path>
+        <path android:fillColor="#F2FFFFFF" android:pathData="M54,47 a7,7 0 1,0 0.01,0 Z" />
+    </group>
+</vector>
