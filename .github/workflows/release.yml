@@ -19,16 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses & ensure SDK 36
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses >/dev/null 2>&1 || true
+          "${SDKMANAGER}" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Ensure signing keystore exists
         run: |
@@ -45,14 +49,12 @@ jobs:
               -dname "CN=Lumina Gallery,O=Lumina,C=US"
           fi
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Build release APK
         run: ./gradlew :app:assembleRelease --no-daemon
 
-      - name: Prepare release asset
-        id: meta
+      - name: Prepare & publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
           if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
@@ -61,25 +63,23 @@ jobs:
           ASSET="LuminaGallery-${TAG}.apk"
           cp app/build/outputs/apk/release/app-release.apk "${ASSET}"
           sha256sum "${ASSET}" > "${ASSET}.sha256"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "asset=${ASSET}" >> "$GITHUB_OUTPUT"
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.meta.outputs.tag }}
-          name: Lumina Gallery ${{ steps.meta.outputs.tag }}
-          generate_release_notes: true
-          body: |
-            ## Lumina Gallery ${{ steps.meta.outputs.tag }}
+          cat <<EOF > release_notes.md
+          ## Lumina Gallery ${TAG}
 
-            - **Liquid Glass UI**: Real-time Haze frosted glass surfaces, iOS 26–style split pill navbar + Search orb, unified editorial top bars, 4 glass finishes, 10 gradient accents + Material You.
-            - **100% On-Device AI**: ML Kit face detection + LiteRT MobileFaceNet people clustering, scene/object labeling, EXIF places, and curated Memories with Ken Burns story playback.
-            - **Cinematic Photo & Video Viewer**: TextureView Media3 ExoPlayer with live glass blur, expanding scrub bar, playback speed (`0.5×–2×`), Fit/Fill toggle, double-tap `±10s`, pinch-to-zoom, and full EXIF + smart tags sheet.
-            - **Privacy**: Zero cloud uploads, optional Biometric App Lock, `FLAG_SECURE` screenshot blocking, and 30-day Trash.
+          - **Liquid Glass UI**: Real-time Haze frosted glass surfaces, iOS 26–style split pill navbar + Search orb, unified editorial top bars, 4 glass finishes, 10 gradient accents + Material You.
+          - **100% On-Device AI**: ML Kit face detection + LiteRT MobileFaceNet people clustering, scene/object labeling, EXIF places, and curated Memories with Ken Burns story playback.
+          - **Cinematic Photo & Video Viewer**: TextureView Media3 ExoPlayer with live glass blur, expanding scrub bar, playback speed (\`0.5×–2×\`), Fit/Fill toggle, double-tap \`±10s\`, pinch-to-zoom, and full EXIF + smart tags sheet.
+          - **Privacy**: Zero cloud uploads, optional Biometric App Lock, \`FLAG_SECURE\` screenshot blocking, and 30-day Trash.
 
-            ### Installation
-            Download `${{ steps.meta.outputs.asset }}` below and install on Android 11+ (`minSdk 30`).
-          files: |
-            ${{ steps.meta.outputs.asset }}
-            ${{ steps.meta.outputs.asset }}.sha256
+          ### Installation
+          Download \`${ASSET}\` below and install on Android 11+ (\`minSdk 30\`).
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${ASSET}" "${ASSET}.sha256" --clobber
+          else
+            gh release create "${TAG}" "${ASSET}" "${ASSET}.sha256" \
+              --title "Lumina Gallery ${TAG}" \
+              --notes-file release_notes.md
+          fi
