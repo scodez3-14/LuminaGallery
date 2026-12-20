@@ -1,6 +1,11 @@
 # Lumina Gallery
 
+[![Latest Release](https://img.shields.io/github/v/release/scodez3-14/LuminaGallery?style=flat-square&color=8B7CFF)](https://github.com/scodez3-14/LuminaGallery/releases/latest)
+[![Build Release](https://github.com/scodez3-14/LuminaGallery/actions/workflows/release.yml/badge.svg)](https://github.com/scodez3-14/LuminaGallery/actions/workflows/release.yml)
+
 A modern, privacy-first Android gallery app built with Jetpack Compose, **iOS-inspired Liquid Glass** UI, ultra-smooth scrolling, deep visual customization, and **100% on-device AI** for People grouping, Scenes, Places, and Memories.
+
+> **Download APK:** Grab the latest signed APK from [GitHub Releases](https://github.com/scodez3-14/LuminaGallery/releases/latest) (Android 11+ / `minSdk 30`).
 
 ---
 
